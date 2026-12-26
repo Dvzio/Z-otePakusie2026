@@ -8,9 +8,26 @@
 <meta name="robots" content="noindex,nofollow">
 <style>
 html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}
-#formularz{scroll-margin-top:40px}
-.form-embed iframe{display:block;width:100%;height:min(1400px,85vh);min-height:640px;border:1px solid var(--gold-lo);border-radius:8px;background:#fff}
-.form-alt{margin-top:10px;font-size:.9rem}.form-alt a{color:var(--gold-hi)}
+.btn-form{border:0;font-family:inherit;cursor:pointer}.btn-form:disabled{opacity:.55;cursor:wait}
+.vote-actions{display:flex;align-items:center;gap:14px}
+.linklike{font:inherit;font-size:.82rem;background:none;border:0;padding:8px 0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.nom>.btn-vote{margin-top:auto;min-height:40px;align-self:stretch}
+.nom .actions+.btn-vote{margin-top:4px}
+.cat{scroll-margin-top:150px}
+.cat-index a.done::before{content:"✓ ";color:var(--gold-hi)}
+.vdlg{width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;box-sizing:border-box;padding:26px;border:1px solid var(--gold);border-radius:10px;background:var(--hall);color:var(--cream);font-family:var(--f-body)}
+.vdlg::backdrop{background:rgba(5,4,2,.85)}
+.vdlg h2{font-size:1.9rem;padding-bottom:4px}.vdlg p{margin:10px 0}
+.vdlg label{display:block;margin-top:14px;font-size:.9rem;color:var(--gold-hi)}
+.vdlg input{width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;font-family:var(--f-mono);font-size:1.1rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);background:#0b0a07;border:1px solid var(--gold-lo);border-radius:6px}
+.vdlg input::placeholder{color:var(--muted);opacity:.7}
+.verr{color:#ffb4a2;min-height:1.4em;font-size:.92rem}
+.vwarn{padding:10px 14px;border:1px solid var(--gold-lo);border-radius:6px}
+.vbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}.vbtns button{min-height:42px}
+#send-list{margin:14px 0;padding:0;list-style:none}
+#send-list li{padding:8px 0;border-bottom:1px solid var(--line)}
+#send-list small{display:block;color:var(--muted);font-size:.8rem}
+@media(max-width:600px){.vote-actions{width:100%;justify-content:space-between}}
 </style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -492,11 +509,11 @@ footer p{margin:0;color:var(--muted);font-size:.88rem;max-width:36rem}
       </div>
       <div class="sec-head">
         <h2 class="gold-text">Jak to działa</h2>
-        <p>Głosuje Akademia, dziewczyny chłopaków i zaproszeni znajomi. Każdy dostaje od Dyzia własny kod, ma jeden głos w każdej kategorii i może zagłosować ponownie do zamknięcia. Liczy się ostatni głos.</p>
+        <p>Głosuje Akademia, dziewczyny chłopaków i zaproszeni znajomi. Każdy dostaje od Dyzia własny kod, loguje się nim na tej stronie i ma jeden głos w każdej kategorii. Oddanego głosu nie można zmienić ani cofnąć.</p>
       </div>
       <ol class="steps">
         <li><time>do 22.12</time><h3>Nominacje i filmy</h3><p>Zbieramy kandydatów i wrzucamy filmiki na YouTube.</p></li>
-        <li><time>23.12</time><h3>Start głosowania</h3><p>Formularz z kodami otwiera się o północy.</p></li>
+        <li><time>23.12</time><h3>Start głosowania</h3><p>Logujesz się kodem na stronie i wybierasz.</p></li>
         <li><time>30.12, 18:00</time><h3>Koniec głosowania</h3><p>Liczy Wymiar Sprawiedliwości Boro &amp; Adi. Wyniki zna tylko organizator.</p></li>
         <li><time>30.12, 20:00</time><h3>Gala</h3><p>Pakuś wręcza statuetki. Werdykt nie podlega reklamacji.</p></li>
       </ol>
@@ -507,7 +524,7 @@ footer p{margin:0;color:var(--muted);font-size:.88rem;max-width:36rem}
     <div class="wrap">
       <div class="guide">
         <span class="avatar pk-head" aria-hidden="true"></span>
-        <div class="bubble"><span class="who">Pakuś, gospodarz</span><p>Przy nagraniach jest przycisk „Obejrzyj”. Najpierw obejrzyj, potem głosuj. Głosowanie jest tajne. Nie powiem nikomu, nawet za smaczka.</p></div>
+        <div class="bubble"><span class="who">Pakuś, gospodarz</span><p>Przy nagraniach jest przycisk „Obejrzyj”. Najpierw obejrzyj, potem głosuj, bo oddanego głosu nie zmienisz. Kto na kogo głosował, widzi tylko organizator. Ja nie powiem nikomu, nawet za smaczka.</p></div>
       </div>
       <div class="sec-head">
         <h2 class="gold-text">Kategorie i nominacje</h2>
@@ -515,20 +532,10 @@ footer p{margin:0;color:var(--muted);font-size:.88rem;max-width:36rem}
       </div>
       <div class="votebar" role="status">
         <div class="state"><span class="dot" id="vote-dot"></span><span id="vote-state"></span></div>
-        <a class="btn-form" id="vote-cta" href="#" target="_blank" rel="noopener" aria-disabled="true">Głosuj kodem</a>
+        <div class="vote-actions"><button type="button" class="linklike" id="vote-logout" hidden>Wyloguj</button><button type="button" class="btn-form" id="vote-cta">Głosuj kodem</button></div>
       </div>
       <ul class="cat-index" id="cat-index"></ul>
       <div id="cats"></div>
-    </div>
-  </section>
-
-  <section class="block" id="formularz">
-    <div class="wrap">
-      <div class="form-embed">
-        <div class="sec-head"><h2 class="gold-text">Oddaj głos</h2><p>Wpisz swój kod i zagłosuj w każdej kategorii. Liczy się ostatni głos z danego kodu. Głosowanie trwa do 30.12, 18:00.</p></div>
-        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSf-LVh1KgVla0oODSXDoVmLxlRfC4ar9_rav_rStq7KsXvCPA/viewform?embedded=true" title="Formularz głosowania" loading="lazy">Ładowanie formularza…</iframe>
-        <p class="form-alt"><a href="https://docs.google.com/forms/d/e/1FAIpQLSf-LVh1KgVla0oODSXDoVmLxlRfC4ar9_rav_rStq7KsXvCPA/viewform" target="_blank" rel="noopener">Formularz się nie wyświetla? Otwórz go w nowej karcie</a></p>
-      </div>
     </div>
   </section>
 
@@ -606,6 +613,23 @@ footer p{margin:0;color:var(--muted);font-size:.88rem;max-width:36rem}
   </section>
 </main>
 
+<dialog id="login-dlg" class="vdlg" aria-labelledby="login-h">
+  <form id="login-form" novalidate>
+    <h2 class="gold-text" id="login-h">Zaloguj się kodem</h2>
+    <p>Kod dostajesz od Dyzia. Masz jeden głos i po oddaniu nie można go zmienić.</p>
+    <label for="login-code">Twój kod</label>
+    <input id="login-code" name="kod" type="text" placeholder="PAKUS-XXXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="14">
+    <p class="verr" id="login-err" role="alert"></p>
+    <div class="vbtns"><button type="button" class="btn-vote" data-close>Anuluj</button><button type="submit" class="btn-form" id="login-go">Zaloguj</button></div>
+  </form>
+</dialog>
+<dialog id="send-dlg" class="vdlg" aria-labelledby="send-h">
+  <h2 class="gold-text" id="send-h">Sprawdź swoje głosy</h2>
+  <ol id="send-list"></ol>
+  <p class="vwarn"><b>Masz jeden głos.</b> Po oddaniu nie można go zmienić ani cofnąć.</p>
+  <p class="verr" id="send-err" role="alert"></p>
+  <div class="vbtns"><button type="button" class="btn-vote" data-close>Wróć i popraw</button><button type="button" class="btn-form" id="send-go">Oddaj głos ostatecznie</button></div>
+</dialog>
 <div id="player" hidden role="dialog" aria-modal="true" aria-label="Nagranie">
   <div class="player-box"><div class="player-head"><b id="player-title"></b><button type="button" id="player-close">✕ Zamknij</button></div>
   <video id="player-video" controls playsinline preload="none"></video><img id="player-img" alt="" hidden></div>
@@ -692,6 +716,7 @@ $("cats").innerHTML = CATS.map(c => `
                    : n.yt ? `<a class="yt" href="${esc(n.yt)}" target="_blank" rel="noopener">${YT_ICON}Obejrzyj</a>`
                    : `<span class="yt soon">${YT_ICON}Film wkrótce</span>`}
           </div>` : ""}
+          <button type="button" class="btn-vote" data-vote="${n.id}" data-in="${c.id}" aria-pressed="false" aria-label="Głosuj: ${esc(n.what)}">Głosuj</button>
         </div>`).join("")}
     </div>
   </article>`).join("");
@@ -733,21 +758,111 @@ function tick(){
 }
 
 // ---------- voting ----------
-// Głosowanie przez Formularz Google z kodami. Wklej tu link do formularza.
-const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf-LVh1KgVla0oODSXDoVmLxlRfC4ar9_rav_rStq7KsXvCPA/viewform";
+// Logowanie kodem i głosowanie na stronie. Głosy zapisuje skrypt Google (arkusz + formularz).
+// VOTE_API: adres wdrożenia skryptu, kończy się na /exec.
+const VOTE_API = "https://script.google.com/macros/s/AKfycbwDTM_igECwd9UgA1gzJ5nZ7vCvS3NnLqGVF5R80xO3zeBaX8xrlXcWCf2o4YGGp6IL/exec";
+const VCATS = CATS.filter(c => !c.joke);
+const store = { get(k){ try { return JSON.parse(localStorage.getItem("pakusie-" + k)); } catch { return null; } },
+                set(k, v){ try { localStorage.setItem("pakusie-" + k, JSON.stringify(v)); } catch {} },
+                del(k){ try { localStorage.removeItem("pakusie-" + k); } catch {} } };
+let me = store.get("ja");           // {kod, osoba, oddany}
+let picks = (me && store.get("wybor-" + me.kod)) || {};
+let pendingPick = null, sending = false;
+const missing = () => VCATS.filter(c => !c.noms.some(n => n.id === picks[c.id]));
+
+async function api(akcja, extra){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+  try {
+    // text/plain: zwykłe zapytanie, bez preflightu, którego Apps Script nie obsługuje
+    const r = await fetch(VOTE_API, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ akcja, ...extra }), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
 function renderVoting(){
-  const ph = phase(), cta = $("vote-cta");
-  let msg, dot = "", live = false;
+  const ph = phase(), cta = $("vote-cta"), open = ph === "open" && !!VOTE_API, left = missing().length, done = !!(me && me.oddany);
+  let msg, dot = "";
   if (ph === "before"){ msg = "Głosowanie ruszy 23 grudnia o północy. Przygotuj kod od Dyzia."; dot = "wait"; }
-  else if (ph === "open"){ msg = FORM_URL ? "Głosowanie trwa do 30.12, 18:00. Jeden kod, jeden głos w każdej kategorii." : "Głosowanie trwa. Link do formularza pojawi się tu lada chwila."; dot = "open"; live = !!FORM_URL; }
-  else msg = "Głosowanie zamknięte. Wyniki poznamy na gali.";
+  else if (ph === "closed") msg = "Głosowanie zamknięte. Wyniki poznamy na gali.";
+  else if (!VOTE_API){ msg = "Głosowanie ruszy lada chwila."; dot = "wait"; }
+  else if (done){ msg = `${me.osoba}: głos oddany. Nie można go już zmienić. Do zobaczenia na gali!`; dot = "open"; }
+  else if (me){ msg = `${me.osoba}: wybrano ${VCATS.length - left} z ${VCATS.length} kategorii`; dot = "open"; }
+  else { msg = "Głosowanie trwa do 30.12, 18:00. Jeden kod, jeden głos, bez zmian po oddaniu."; dot = "open"; }
   $("vote-state").textContent = msg;
   $("vote-dot").className = "dot " + dot;
-  cta.hidden = ph === "closed";
-  cta.setAttribute("aria-disabled", String(!live));
-  cta.textContent = live ? "Głosuj kodem →" : "Formularz od 23.12";
-  if (live) { cta.href = "#formularz"; cta.removeAttribute("target"); } else cta.removeAttribute("href");
+  cta.hidden = !open || done;
+  cta.textContent = !me ? "Głosuj kodem →" : left ? "Następna kategoria →" : "Sprawdź i oddaj głos →";
+  $("vote-logout").hidden = !me;
+  document.querySelectorAll("[data-vote]").forEach(b => {
+    const on = !!me && picks[b.dataset.in] === b.dataset.vote;
+    b.hidden = !(open && !done) && !on;
+    b.disabled = !open || done;
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? (done ? "✓ Twój głos" : "✓ Twój wybór") : "Głosuj";
+    b.closest(".nom").classList.toggle("voted", on);
+  });
+  document.querySelectorAll("#cat-index a").forEach(a => a.classList.toggle("done", !!me && !!picks[a.dataset.cat]));
 }
+function pick(cat, id){
+  picks[cat] = id; store.set("wybor-" + me.kod, picks); renderVoting();
+}
+function askLogin(){ $("login-err").textContent = ""; $("login-dlg").showModal(); $("login-code").focus(); }
+function signIn(kod, r){
+  me = { kod, osoba: r.osoba, oddany: !!r.oddany }; store.set("ja", me);
+  const saved = store.get("wybor-" + kod) || {}; picks = {};
+  VCATS.forEach(c => { if (c.noms.some(n => n.id === saved[c.id])) picks[c.id] = saved[c.id]; });
+}
+function openReview(){
+  $("send-list").innerHTML = VCATS.map(c => { const n = c.noms.find(x => x.id === picks[c.id]); return `<li><small>${esc(c.title)}</small>${esc(n.aka ? `${n.what} „${n.aka}”` : n.what)}</li>`; }).join("");
+  $("send-err").textContent = ""; $("send-dlg").showModal(); $("send-dlg").scrollTop = 0;
+}
+function finish(){
+  me.oddany = true; store.set("ja", me); $("send-dlg").close(); renderVoting();
+}
+$("cats").addEventListener("click", e => {
+  const b = e.target.closest("[data-vote]"); if (!b || b.disabled) return;
+  if (!me) { pendingPick = [b.dataset.in, b.dataset.vote]; askLogin(); return; }
+  pick(b.dataset.in, b.dataset.vote);
+});
+$("vote-cta").addEventListener("click", () => {
+  if (!me) { pendingPick = null; askLogin(); return; }
+  const m = missing(); if (m.length) $(m[0].id).scrollIntoView({ behavior: "smooth" }); else openReview();
+});
+$("vote-logout").addEventListener("click", () => { store.del("ja"); me = null; picks = {}; renderVoting(); });
+document.querySelectorAll(".vdlg [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+$("send-dlg").addEventListener("cancel", e => { if (sending) e.preventDefault(); });
+$("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("login-err"), go = $("login-go"); if (go.disabled) return;
+  let kod = $("login-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^PAKUS(?=.{5}$)/, "");
+  if (kod.length !== 5) { err.textContent = "Kod ma format PAKUS-XXXXX."; return; }
+  kod = "PAKUS-" + kod; err.textContent = ""; go.disabled = true; go.textContent = "Sprawdzam…";
+  try {
+    const r = await api("login", { kod });
+    if (!r.ok) err.textContent = r.blad || "Nie udało się zalogować.";
+    else {
+      signIn(kod, r); $("login-code").value = ""; $("login-dlg").close();
+      if (pendingPick && !me.oddany) pick(...pendingPick);
+      pendingPick = null; renderVoting();
+    }
+  } catch { err.textContent = "Brak połączenia z głosowaniem. Spróbuj jeszcze raz za chwilę."; }
+  finally { go.disabled = false; go.textContent = "Zaloguj"; }
+});
+$("send-go").addEventListener("click", async () => {
+  if (sending || !me || missing().length) return;
+  const err = $("send-err"), go = $("send-go"), back = $("send-dlg").querySelector("[data-close]");
+  sending = true; go.disabled = back.disabled = true; go.textContent = "Zapisuję głos…"; err.textContent = "";
+  try {
+    let r;
+    try { r = await api("glos", { kod: me.kod, glosy: picks }); }
+    catch { // odpowiedź zginęła po drodze: sprawdź, czy głos jednak się zapisał
+      r = await api("login", { kod: me.kod }); r = r.oddany ? { ok: true } : { ok: false, blad: "Głos się nie zapisał. Spróbuj jeszcze raz." };
+    }
+    if (r.ok) finish();
+    else if (r.oddany) { picks = {}; store.del("wybor-" + me.kod); finish(); }
+    else err.textContent = r.blad || "Głos się nie zapisał. Spróbuj jeszcze raz.";
+  } catch { err.textContent = "Brak połączenia. Spróbuj jeszcze raz. Jeśli głos już się zapisał, drugi raz się nie policzy."; }
+  finally { sending = false; go.disabled = back.disabled = false; go.textContent = "Oddaj głos ostatecznie"; }
+});
 
 // ---------- intro ----------
 // Oficjalne intro z hymnem (3:04): plansza z Pakusiem, shoty z I edycji, Akademia, data gali.
