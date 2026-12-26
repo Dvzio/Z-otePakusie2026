@@ -493,7 +493,7 @@ footer p{margin:0;color:var(--muted);font-size:.88rem;max-width:36rem}
           <li><time>30.12 · 09:00</time><div><h3>Wyjazd</h3><p>Ekipa łódzka rusza, ekipa z Zagłębia wyrusza w tym samym czasie ze swojej strony.</p></div></li>
           <li><time>30.12 · 11:30</time><div><h3>Postój na stacji</h3><p>Hot dogi, kawa i obowiązkowe zdjęcie przy dystrybutorze z olejem napędowym.</p></div></li>
           <li><time>30.12 · 15:00</time><div><h3>Przyjazd i zakwaterowanie</h3><p>Zbiórka obu ekip na miejscu. Podział pokoi zgodnie z regulaminem Biura Podróży.</p></div></li>
-          <li><time>30.12 · 18:00</time><div><h3>Koniec głosowania, czerwony dywan</h3><p>Urna się zamyka. Stroje galowe, zdjęcia ze statuetką i pierwszy toast.</p></div></li>
+          <li><time>30.12 · 18:00</time><div><h3>Czerwony dywan</h3><p>Stroje galowe, zdjęcia ze statuetką i pierwszy toast.</p></div></li>
           <li class="hl"><time>30.12 · 20:00</time><div><h3>II Gala Złotych Pakusi</h3><p>Wręczenie statuetek w 16 kategoriach, na koniec MVP roku.</p></div></li>
           <li><time>31.12</time><div><h3>Sylwester</h3><p>Świętowanie z nowymi laureatami. Statuetki wolno trzymać przy sobie przez całą noc.</p></div></li>
         </ol>
@@ -514,7 +514,7 @@ footer p{margin:0;color:var(--muted);font-size:.88rem;max-width:36rem}
       <ol class="steps">
         <li><time>do 22.12</time><h3>Nominacje i filmy</h3><p>Zbieramy kandydatów i wrzucamy filmiki na YouTube.</p></li>
         <li><time>23.12</time><h3>Start głosowania</h3><p>Logujesz się kodem na stronie i wybierasz.</p></li>
-        <li><time>30.12, 18:00</time><h3>Koniec głosowania</h3><p>Liczy Wymiar Sprawiedliwości Boro &amp; Adi. Wyniki zna tylko organizator.</p></li>
+        <li><time>29.12, 24:00</time><h3>Koniec głosowania</h3><p>Liczy Wymiar Sprawiedliwości Boro &amp; Adi. Wyniki zna tylko organizator.</p></li>
         <li><time>30.12, 20:00</time><h3>Gala</h3><p>Pakuś wręcza statuetki. Werdykt nie podlega reklamacji.</p></li>
       </ol>
     </div>
@@ -659,7 +659,7 @@ const P = Object.fromEntries(SQUAD.map(s => [s.id, `${s.name} „${s.aka}”`]))
 
 // Terminy (czas polski, CET = UTC+1)
 const VOTE_OPEN  = Date.UTC(2026, 11, 22, 23, 0, 0);  // 23.12.2026 00:00
-const VOTE_CLOSE = Date.UTC(2026, 11, 30, 17, 0, 0);  // 30.12.2026 18:00
+const VOTE_CLOSE = Date.UTC(2026, 11, 29, 23, 0, 0);  // 29.12.2026 24:00
 const GALA       = Date.UTC(2026, 11, 30, 19, 0, 0);  // 30.12.2026 20:00
 
 // Kategorie II edycji. noms: nominacje (who, what, why, yt), uzupełniane gdy przyjdą zgłoszenia.
@@ -751,7 +751,7 @@ let lastPhase = null;
 function tick(){
   const now = Date.now(), ph = phase(now);
   if (ph === "before"){ $("vote-clock-label").textContent = "Do otwarcia głosowania"; $("vote-clock-date").textContent = "23.12, 00:00"; fill($("clock-vote"), VOTE_OPEN - now); }
-  else if (ph === "open"){ $("vote-clock-label").textContent = "Do końca głosowania"; $("vote-clock-date").textContent = "30.12, 18:00"; fill($("clock-vote"), VOTE_CLOSE - now); }
+  else if (ph === "open"){ $("vote-clock-label").textContent = "Do końca głosowania"; $("vote-clock-date").textContent = "29.12, 24:00"; fill($("clock-vote"), VOTE_CLOSE - now); }
   else { $("vote-clock-label").textContent = "Głosowanie zamknięte"; $("vote-clock-date").textContent = "dziękujemy"; fill($("clock-vote"), 0); }
   fill($("clock-gala"), GALA - now);
   if (ph !== lastPhase){ lastPhase = ph; renderVoting(); }
@@ -786,7 +786,7 @@ function renderVoting(){
   else if (!VOTE_API){ msg = "Głosowanie ruszy lada chwila."; dot = "wait"; }
   else if (done){ msg = `${me.osoba}: głos oddany. Nie można go już zmienić. Do zobaczenia na gali!`; dot = "open"; }
   else if (me){ msg = `${me.osoba}: wybrano ${VCATS.length - left} z ${VCATS.length} kategorii`; dot = "open"; }
-  else { msg = "Głosowanie trwa do 30.12, 18:00. Jeden kod, jeden głos, bez zmian po oddaniu."; dot = "open"; }
+  else { msg = "Głosowanie trwa do 29.12, 24:00. Jeden kod, jeden głos, bez zmian po oddaniu."; dot = "open"; }
   $("vote-state").textContent = msg;
   $("vote-dot").className = "dot " + dot;
   cta.hidden = !open || done;
